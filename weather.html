@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pomona Weather</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{background:#191919;margin:0;padding:0;overflow:hidden;}
+body{font-family:'Nunito',system-ui,sans-serif;color:#F5F3EE;-webkit-font-smoothing:antialiased;}
+.wrap{box-sizing:border-box;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 8px;}
+.fred{font-family:'Fredoka','Nunito',sans-serif;}
+
+.place{background:#242629;border-radius:999px;padding:3px 12px;font-weight:800;font-size:11.5px;color:#7CC6FE;}
+.now{display:flex;align-items:center;gap:10px;margin-top:6px;}
+.now .ic svg{width:50px;height:50px;display:block;}
+.temp{font-family:'Fredoka',sans-serif;font-weight:600;font-size:44px;line-height:1;color:#F5F3EE;}
+.cond{font-weight:800;font-size:12.5px;color:#C9CCD1;margin-top:1px;}
+.days{display:flex;gap:7px;margin-top:8px;width:100%;max-width:340px;justify-content:center;}
+.day{flex:1;background:#242629;border-radius:14px;padding:5px 4px 6px;text-align:center;}
+.dn{font-weight:800;font-size:11px;color:#C9CCD1;}
+.day .ic svg{width:28px;height:28px;display:block;margin:2px auto 1px;}
+.hl{font-weight:800;font-size:11.5px;}
+.hi{color:#F4C66A;}.lo{color:#7CC6FE;}
+.msg{font-weight:700;font-size:11px;color:#8E9299;margin-top:6px;}
+.msg:empty{display:none;}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="place">Pomona, CA</div>
+  <div class="now"><div class="ic" id="ic"></div><div><div class="temp" id="temp">--°</div><div class="cond" id="cond">Loading…</div></div></div>
+  <div class="days" id="days"></div>
+  <div class="msg" id="msg"></div>
+</div>
+<script>
+(function(){
+  var URL_='https://api.open-meteo.com/v1/forecast?latitude=34.0551&longitude=-117.7500&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles&forecast_days=4';
+  function svg(inner){return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>';}
+  var sun='<circle cx="32" cy="32" r="13" fill="#F4C66A"/><g stroke="#F4C66A" stroke-width="4" stroke-linecap="round"><path d="M32 7v6M32 51v6M7 32h6M51 32h6M14.3 14.3l4.2 4.2M45.5 45.5l4.2 4.2M14.3 49.7l4.2-4.2M45.5 18.5l4.2-4.2"/></g><circle cx="27.5" cy="31" r="1.8" fill="#5A4520"/><circle cx="36.5" cy="31" r="1.8" fill="#5A4520"/><path d="M28 36q4 3.5 8 0" stroke="#5A4520" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  var sunSmall='<circle cx="24" cy="24" r="10" fill="#F4C66A"/><g stroke="#F4C66A" stroke-width="3.5" stroke-linecap="round"><path d="M24 5v5M5 24h5M10.5 10.5l3.5 3.5M37.5 10.5l-3.5 3.5M10.5 37.5l3.5-3.5"/></g>';
+  var cloud='<path d="M20 48a11 11 0 0 1-1-22 15 15 0 0 1 28.5-3A10.5 10.5 0 0 1 46 48z" fill="#E6E9EE"/>';
+  var cloudSm='<path d="M18 40a9 9 0 0 1-1-18 12 12 0 0 1 23-2.5A8.5 8.5 0 0 1 39 40z" fill="#E6E9EE"/>';
+  var moon='<path d="M40 8a24 24 0 1 0 16 38A20 20 0 0 1 40 8z" fill="#F5F3EE"/>';
+  var icons={
+    sun:svg(sun),
+    moon:svg(moon),
+    part:svg(sunSmall+cloudSm),
+    partn:svg('<circle cx="22" cy="22" r="11" fill="#F5F3EE"/>'+cloudSm),
+    cloud:svg(cloud),
+    fog:svg(cloud+'<g stroke="#AEB6C2" stroke-width="4" stroke-linecap="round"><path d="M16 55h32M22 61h20"/></g>'),
+    rain:svg(cloud+'<g stroke="#7CC6FE" stroke-width="4" stroke-linecap="round"><path d="M22 52l-3 6M33 52l-3 6M44 52l-3 6"/></g>'),
+    snow:svg(cloud+'<g fill="#F5F3EE"><circle cx="22" cy="56" r="3"/><circle cx="33" cy="58" r="3"/><circle cx="44" cy="56" r="3"/></g>'),
+    storm:svg(cloud+'<path d="M34 49l-8 9h6l-3 6 10-10h-6z" fill="#F4C66A"/>')
+  };
+  function map(c,night){
+    if(c===0) return [night?'moon':'sun','Clear sky'];
+    if(c===1) return [night?'moon':'sun','Mostly clear'];
+    if(c===2) return [night?'partn':'part','Partly cloudy'];
+    if(c===3) return ['cloud','Cloudy'];
+    if(c===45||c===48) return ['fog','Foggy'];
+    if(c>=51&&c<=57) return ['rain','Drizzle'];
+    if(c>=61&&c<=67) return ['rain','Rain'];
+    if(c>=71&&c<=77) return ['snow','Snow'];
+    if(c>=80&&c<=82) return ['rain','Showers'];
+    if(c===85||c===86) return ['snow','Snow showers'];
+    if(c>=95) return ['storm','Thunderstorm'];
+    return ['cloud','—'];
+  }
+  function load(){
+    fetch(URL_).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){
+      var night=j.current.is_day===0;
+      var m=map(j.current.weather_code,night);
+      document.getElementById('ic').innerHTML=icons[m[0]];
+      document.getElementById('temp').textContent=Math.round(j.current.temperature_2m)+'°';
+      document.getElementById('cond').textContent=m[1];
+      var h='';
+      for(var i=1;i<=3;i++){
+        var d=new Date(j.daily.time[i]+'T12:00:00');
+        var dn=d.toLocaleDateString('en-US',{weekday:'short'});
+        var dm=map(j.daily.weather_code[i],false);
+        h+='<div class="day"><div class="dn">'+dn+'</div><div class="ic">'+icons[dm[0]]+'</div><div class="hl"><span class="hi">'+Math.round(j.daily.temperature_2m_max[i])+'°</span> <span class="lo">'+Math.round(j.daily.temperature_2m_min[i])+'°</span></div></div>';
+      }
+      document.getElementById('days').innerHTML=h;
+      document.getElementById('msg').textContent='';
+    }).catch(function(){document.getElementById('msg').textContent='Weather unavailable right now — retrying soon';document.getElementById('cond').textContent='';});
+  }
+  load();setInterval(load,15*60*1000);
+})();
+</script>
+</body></html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spring 2027 Countdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{background:#191919;margin:0;padding:0;overflow:hidden;}
+body{font-family:'Nunito',system-ui,sans-serif;color:#F5F3EE;-webkit-font-smoothing:antialiased;}
+.wrap{box-sizing:border-box;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 8px;}
+.fred{font-family:'Fredoka','Nunito',sans-serif;}
+
+.spark{width:18px;height:18px;margin-bottom:-2px;}
+.num{font-family:'Fredoka',sans-serif;font-weight:700;font-size:70px;line-height:1;color:#F4C66A;letter-spacing:-1px;text-shadow:0 3px 0 rgba(244,198,106,.18);}
+.label{font-weight:800;font-size:14px;color:#F5F3EE;margin-top:2px;}
+.pill{margin-top:8px;background:#242629;border-radius:999px;padding:4px 13px;font-weight:800;font-size:12px;color:#7CC6FE;}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c.6 5.6 3.9 8.9 10.5 10.5C15.9 13.6 12.6 16.9 12 22.5 11.4 16.9 8.1 13.6 1.5 12 8.1 10.4 11.4 7.1 12 1.5z" fill="#F4C66A"/><circle cx="20" cy="4" r="1.6" fill="#7CC6FE"/><circle cx="3.5" cy="19.5" r="1.2" fill="#8FD694"/></svg>
+  <div class="num" id="days">--</div>
+  <div class="label" id="label">days until spring 2027</div>
+  <div class="pill">Jan 23 · Cal Poly Pomona</div>
+</div>
+<script>
+(function(){
+  var target=Date.parse('2027-01-23T00:00:00-08:00');
+  function upd(){
+    var now=new Date();
+    // calendar-day difference in Pacific time
+    var f=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'});
+    var p=f.format(now).split('-').map(Number);
+    var today=Date.UTC(p[0],p[1]-1,p[2]);
+    var d=Math.round((Date.UTC(2027,0,23)-today)/86400000);
+    var el=document.getElementById('days'), lb=document.getElementById('label');
+    if(d>0){el.textContent=d;lb.textContent=(d===1?'day':'days')+' until spring 2027';}
+    else if(d===0){el.textContent='🎉';lb.textContent='spring 2027 starts today!';}
+    else{el.textContent='🌸';lb.textContent='spring 2027 is here!';}
+  }
+  upd();setInterval(upd,60000);
+})();
+</script>
+</body></html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pomodoro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{background:#191919;margin:0;padding:0;overflow:hidden;}
+body{font-family:'Nunito',system-ui,sans-serif;color:#F5F3EE;-webkit-font-smoothing:antialiased;}
+.wrap{box-sizing:border-box;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 8px;}
+.fred{font-family:'Fredoka','Nunito',sans-serif;}
+
+.modes{display:flex;gap:6px;}
+.mode{border:0;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:12px;padding:5px 11px;border-radius:999px;background:#242629;color:#B9BCC2;transition:.15s;}
+.mode.on{background:#F4C66A;color:#2A2416;}
+.ring{position:relative;width:112px;height:112px;margin:9px 0 9px;}
+.ring svg{transform:rotate(-90deg);}
+.ring .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:600;font-size:34px;letter-spacing:.5px;color:#F5F3EE;font-variant-numeric:tabular-nums;}
+.btns{display:flex;gap:8px;}
+.btn{border:0;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;padding:6px 20px;border-radius:999px;}
+.start{background:#F4C66A;color:#2A2416;}
+.reset{background:#242629;color:#D7D9DD;}
+.dots{display:flex;align-items:center;gap:6px;margin-top:8px;}
+.dot{width:7px;height:7px;border-radius:50%;background:#3A3D42;}
+.dot.done{background:#8FD694;}
+.count{font-size:11px;font-weight:800;color:#8E9299;margin-left:3px;}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="modes">
+    <button class="mode on" data-m="25">Focus 25</button>
+    <button class="mode" data-m="5">Short 5</button>
+    <button class="mode" data-m="15">Long 15</button>
+  </div>
+  <div class="ring">
+    <svg width="112" height="112" viewBox="0 0 112 112">
+      <circle cx="56" cy="56" r="50" fill="none" stroke="#2B2D31" stroke-width="7"/>
+      <circle id="prog" cx="56" cy="56" r="50" fill="none" stroke="#F4C66A" stroke-width="7" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="0"/>
+    </svg>
+    <div class="t" id="time">25:00</div>
+  </div>
+  <div class="btns"><button class="btn start" id="toggle">Start</button><button class="btn reset" id="reset">Reset</button></div>
+  <div class="dots" id="dots"></div>
+</div>
+<script>
+(function(){
+  var mins=25, total=1500, left=1500, running=false, endAt=0, timer=null, done=0, isFocus=true;
+  var timeEl=document.getElementById('time'), prog=document.getElementById('prog'), toggle=document.getElementById('toggle'), dots=document.getElementById('dots');
+  var C=2*Math.PI*50;
+  function fmt(s){var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x;}
+  function draw(){
+    timeEl.textContent=fmt(left);
+    prog.style.strokeDasharray=C;
+    prog.style.strokeDashoffset=C*(1-left/total);
+    document.title=fmt(left)+(running?' · ':' ')+'Pomodoro';
+    dots.innerHTML='';
+    for(var i=0;i<4;i++){var d=document.createElement('span');d.className='dot'+(i<(done%4||(done&&done%4===0?4:0))?' done':'');dots.appendChild(d);}
+    var c=document.createElement('span');c.className='count';c.textContent=(done%4)+'/4';dots.appendChild(c);
+  }
+  function stop(){running=false;clearInterval(timer);toggle.textContent='Start';}
+  function tick(){
+    left=Math.max(0,Math.round((endAt-Date.now())/1000));
+    if(left<=0){
+      stop();
+      if(isFocus){done++;}
+      try{var a=new (window.AudioContext||window.webkitAudioContext)();var o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.08;o.start();o.stop(a.currentTime+.35);}catch(e){}
+    }
+    draw();
+  }
+  toggle.onclick=function(){
+    if(running){stop();draw();return;}
+    if(left<=0){left=total;}
+    running=true;endAt=Date.now()+left*1000;toggle.textContent='Pause';timer=setInterval(tick,250);draw();
+  };
+  document.getElementById('reset').onclick=function(){stop();left=total;draw();};
+  var modes=document.querySelectorAll('.mode');
+  modes.forEach(function(b){b.onclick=function(){
+    modes.forEach(function(x){x.classList.remove('on');});b.classList.add('on');
+    mins=+b.dataset.m;isFocus=(mins===25);total=mins*60;left=total;stop();draw();
+  };});
+  draw();
+})();
+</script>
+</body></html>
