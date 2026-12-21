@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/import-notes.js": {
+      "maxDuration": 30
+    }
+  }
+}
