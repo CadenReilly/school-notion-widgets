@@ -18,6 +18,23 @@ Central repo for Gumball's custom Notion widgets and assets, served via GitHub P
 
 To embed a widget in Notion, use `/embed` and paste its live URL. Add `?v=2` (or bump the number) to force Notion to reload a cached version after an edit.
 
+## Game menu homepage (`widgets/game-menu/`)
+
+Three widgets for the Notion page **Main Menu - Spring 2027**. Each is one plain HTML file with its fonts built in, so there is nothing to install or build.
+
+| File | What it is | Live URL (works after merging to `main`) | Height it needs: wide / medium / phone |
+| --- | --- | --- | --- |
+| `title.html` | Title, today's date, countdown or current week, and semester progress | https://cadenreilly.github.io/school-notion-widgets/widgets/game-menu/title.html | 300 / 300 / 270 px |
+| `menu.html` | Six main menu buttons | https://cadenreilly.github.io/school-notion-widgets/widgets/game-menu/menu.html | 222 / 308 / 270 px |
+| `classes.html` | Four class cards linking to each Course and Noting page | https://cadenreilly.github.io/school-notion-widgets/widgets/game-menu/classes.html | 228 / 409 / 383 px |
+
+- **Preview another day:** add `?date=2027-03-29` to the end of the `title.html` URL.
+- **Change the semester dates:** edit the dates at the top of the script in `title.html`. The bar assumes 17 full weeks: 15 class weeks, spring break and finals.
+- **Change a link:** edit the `href="..."` in `menu.html` or `classes.html`.
+- **Keyboard:** click inside a widget (or Tab into it), then use the arrow keys and Enter. Arrow keys stay inside one widget.
+- **Sound** is off until you press the Sound button, and it goes back to off when the page reloads.
+- Homework and to-do lists are native Notion views, not widgets, so no private data is in this repo.
+
 ## Folder convention
 
 ```
