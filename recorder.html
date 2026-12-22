@@ -34,12 +34,12 @@ input:focus,select:focus,textarea:focus{border-color:#6b6250;}
 .label{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;}
 .small{font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.35;}
 
-button{-webkit-appearance:none;appearance:none;border:0;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:12.5px;
+button,a.btn{-webkit-appearance:none;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;appearance:none;border:0;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:12.5px;
   padding:7px 14px;border-radius:999px;background:var(--card2);color:#d4d4d4;border:1px solid var(--line2);transition:.15s;-webkit-tap-highlight-color:transparent;}
 button:hover:not(:disabled){background:#2c2e31;color:var(--text);}
 button:disabled{opacity:.45;cursor:default;}
-button.primary{background:var(--gold);color:var(--goldText);border-color:var(--gold);}
-button.primary:hover:not(:disabled){background:#f7d188;color:var(--goldText);}
+button.primary,a.btn.primary{background:var(--gold);color:var(--goldText);border-color:var(--gold);}
+button.primary:hover:not(:disabled),a.btn.primary:hover{background:#f7d188;color:var(--goldText);}
 button.danger{background:#3a2624;border-color:#5a3632;color:#f4b3aa;}
 button.link{background:transparent;border:0;color:var(--muted);padding:2px 4px;font-size:11.5px;}
 button.link:hover{color:var(--text);background:transparent;}
@@ -89,7 +89,7 @@ details[open] summary .chev{transform:rotate(90deg);}
     <div class="row" style="justify-content:center;">
       <select id="embedCourseSel" aria-label="Class"></select>
     </div>
-    <button class="primary big" id="openPopup">Open Whisper Recorder ↗</button>
+    <a class="btn primary big" id="openPopup" href="#" target="_blank" rel="noopener noreferrer">Open Whisper Recorder ↗</a>
     <div class="small">Opens a compact recorder window beside Notion so your browser allows mic access.</div>
     <div class="drop" id="embedDrop" style="width:100%;">
       <div style="font-weight:800;">Or drop an audio file here</div>
@@ -243,15 +243,14 @@ function popupUrl(extra) {
   return u.toString();
 }
 
+function syncPopupHref() {
+  const link = $('openPopup');
+  if (link) link.href = popupUrl();
+}
 if (inIframe && !forceFull) {
   $('embedView').classList.remove('hidden');
-  $('openPopup').onclick = () => {
-    const w = window.open(popupUrl(), 'whisper-recorder-' + course.code, 'width=440,height=680');
-    if (!w) {
-      // Popup blocked: fall back to a normal new tab.
-      window.open(popupUrl(), '_blank');
-    }
-  };
+  syncPopupHref();
+  $('embedCourseSel').addEventListener('change', syncPopupHref);
   const drop = $('embedDrop');
   drop.onclick = () => $('embedFile').click();
   $('embedFile').onchange = (e) => { if (e.target.files[0]) handoffFile(e.target.files[0]); };
