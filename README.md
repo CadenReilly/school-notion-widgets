@@ -70,3 +70,41 @@ Never commit these values to the repo.
 If `X-Course` is missing, the function also accepts the Noting page's ID or the course code in the webhook body.
 
 `vercel.json` only sets a 30-second time limit for the function; it does not change the GitHub Pages widgets.
+
+## Whisper lecture recorder (`recorder.html` + `api/append-transcript.js`)
+
+A free, standalone lecture recorder that runs **Whisper inside your browser** (via Transformers.js). No accounts, no per-minute limits, and audio never leaves your device. Only the finished transcript text is sent to Notion, through `api/append-transcript.js` on the same Vercel project as the notes importer.
+
+### Embed it on each class Noting page
+
+On each **Noting** page, type `/embed` and paste the URL for that class (use your Vercel domain, so the recorder can call the API on the same site):
+
+| Class | Embed URL |
+| --- | --- |
+| MAT 1250 | `https://<your-vercel-project>.vercel.app/recorder.html?course=MAT1250` |
+| MHR 3010 | `https://<your-vercel-project>.vercel.app/recorder.html?course=MHR3010` |
+| IBM 3012 | `https://<your-vercel-project>.vercel.app/recorder.html?course=IBM3012` |
+| PLS 2010 | `https://<your-vercel-project>.vercel.app/recorder.html?course=PLS2010` |
+
+You can also switch classes with the dropdown inside the recorder.
+
+### How to use it
+
+1. Inside Notion, the embed shows a small card. Click **Open Whisper Recorder ↗** to open a compact recorder window beside Notion (browsers only allow microphone access in a real window, not inside Notion's embed). You can also drop an audio file (for example a recording from your phone) straight onto the card; it is transcribed right there.
+2. Pick a model: **Tiny** (fast, ~40 MB, default) or **Base** (more accurate, ~75 MB). The model downloads once and is cached by your browser.
+3. Click **Start Recording** (the level bar shows your mic is picking up sound), **Pause / Resume** if needed, then **Stop & Transcribe**. Or use **Upload or drop an audio file** (`.m4a`, `.mp3`, `.wav`, `.webm`, `.ogg`).
+4. Review and edit the transcript, optionally add a topic label, then choose:
+   - **Send to Noting Page**: adds the transcript under a bold `🎙️ Whisper Transcript — time` header inside that class's **Scratchpad**, so you can tidy it and then press your existing **Import Today's Notes** button.
+   - **Save as Lecture Row**: creates a new row in **Lecture Intake & Notes** titled like `MAT 1250 — Mon, Jan 26, 2027`, dated today (Pacific time), linked to the class, with **Input Type** = `Transcript / Audio` and **Status** = `Raw Dump`.
+   - **Copy**: copies the transcript to your clipboard.
+5. A green message confirms the save and links to the Notion page.
+
+### One-time connection setup
+
+Open **Notion Connection** at the bottom of the recorder and paste your `IMPORT_SECRET` (the same password your Import button uses). It is saved only in that browser. If you open the recorder from GitHub Pages instead of Vercel, also paste the full API address: `https://<your-vercel-project>.vercel.app/api/append-transcript`.
+
+No new environment variables are needed: `api/append-transcript.js` uses the existing `NOTION_TOKEN` and `IMPORT_SECRET`.
+
+Endpoint check: opening `https://<your-vercel-project>.vercel.app/api/append-transcript` in a browser returns `{"ok":true,"service":"school-notion-transcript-uploader"}`.
+
+Long lectures are safe: transcripts are split into paragraphs of at most 1,800 characters and written 100 blocks at a time, within Notion's API limits.

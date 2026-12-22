@@ -2,6 +2,9 @@
   "functions": {
     "api/import-notes.js": {
       "maxDuration": 30
+    },
+    "api/append-transcript.js": {
+      "maxDuration": 30
     }
   }
 }

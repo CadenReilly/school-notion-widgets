@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whisper Recorder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#191919; --card:#202020; --card2:#242629; --line:#333538; --line2:#3d4044;
+  --text:#F5F3EE; --muted:#9A9EA6; --gold:#F4C66A; --goldText:#2A2416; --green:#8FD694; --red:#F08A7E; --blue:#8FB8F0;
+}
+html,body{background:var(--bg);margin:0;padding:0;}
+body{font-family:'Nunito',system-ui,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased;font-size:13px;}
+*{box-sizing:border-box;}
+.fred{font-family:'Fredoka','Nunito',sans-serif;}
+.wrap{max-width:460px;margin:0 auto;padding:10px 10px 14px;display:flex;flex-direction:column;gap:9px;}
+.hidden{display:none !important;}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.title{font-family:'Fredoka',sans-serif;font-weight:600;font-size:17px;display:flex;align-items:center;gap:6px;}
+select,input[type=password],input[type=url],input[type=text]{
+  -webkit-appearance:none;appearance:none;font-family:'Nunito',sans-serif;font-weight:700;font-size:12.5px;
+  background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 12px;outline:none;
+}
+select{padding-right:26px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat;}
+input:focus,select:focus,textarea:focus{border-color:#6b6250;}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 12px;}
+.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.between{justify-content:space-between;}
+.label{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;}
+.small{font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.35;}
+
+button{-webkit-appearance:none;appearance:none;border:0;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:12.5px;
+  padding:7px 14px;border-radius:999px;background:var(--card2);color:#d4d4d4;border:1px solid var(--line2);transition:.15s;-webkit-tap-highlight-color:transparent;}
+button:hover:not(:disabled){background:#2c2e31;color:var(--text);}
+button:disabled{opacity:.45;cursor:default;}
+button.primary{background:var(--gold);color:var(--goldText);border-color:var(--gold);}
+button.primary:hover:not(:disabled){background:#f7d188;color:var(--goldText);}
+button.danger{background:#3a2624;border-color:#5a3632;color:#f4b3aa;}
+button.link{background:transparent;border:0;color:var(--muted);padding:2px 4px;font-size:11.5px;}
+button.link:hover{color:var(--text);background:transparent;}
+
+.timer{font-family:'Fredoka',sans-serif;font-weight:600;font-size:30px;letter-spacing:.5px;font-variant-numeric:tabular-nums;line-height:1;}
+.recdot{width:9px;height:9px;border-radius:50%;background:#4a4d52;display:inline-block;}
+.recdot.on{background:#E5544B;animation:pulse 1.2s infinite;}
+.recdot.paused{background:var(--gold);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.meter{flex:1;height:8px;border-radius:999px;background:#2a2c2f;overflow:hidden;min-width:80px;}
+.meter>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:999px;transition:width .08s linear;}
+
+.drop{margin-top:9px;border:1.5px dashed var(--line2);border-radius:13px;padding:9px 10px;text-align:center;cursor:pointer;transition:.15s;}
+.drop:hover,.drop.over{border-color:var(--gold);background:#232220;}
+.filechip{margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card2);border-radius:999px;padding:5px 6px 5px 12px;}
+.filechip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:12px;}
+
+.progress{height:7px;border-radius:999px;background:#2a2c2f;overflow:hidden;margin-top:6px;}
+.progress>i{display:block;height:100%;width:0%;background:var(--blue);border-radius:999px;transition:width .2s;}
+.status{font-weight:800;font-size:12.5px;}
+.status.err{color:var(--red);}
+
+textarea{width:100%;min-height:150px;resize:vertical;background:#1c1c1c;color:var(--text);border:1px solid var(--line);border-radius:12px;
+  padding:9px 10px;font-family:'Nunito',system-ui,sans-serif;font-weight:600;font-size:13px;line-height:1.45;outline:none;}
+details summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+details summary::-webkit-details-marker{display:none;}
+details summary .chev{color:var(--muted);transition:.15s;}
+details[open] summary .chev{transform:rotate(90deg);}
+.fields{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+.fields input{width:100%;border-radius:12px;}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:12px;padding:7px 11px;font-weight:800;font-size:12.5px;line-height:1.35;}
+.pill.ok{background:#1f2d22;color:var(--green);border:1px solid #2f4a35;}
+.pill.bad{background:#31211f;color:var(--red);border:1px solid #553330;}
+.pill a{color:inherit;text-decoration:underline;}
+
+/* Compact card shown inside a Notion embed */
+.embedCard{align-items:center;text-align:center;padding:16px 14px;gap:10px;}
+.embedCard .big{font-size:15px;padding:9px 20px;}
+</style>
+</head>
+<body>
+
+<!-- Shown only when this page is embedded inside Notion -->
+<div class="wrap hidden" id="embedView">
+  <div class="card embedCard" style="display:flex;flex-direction:column;">
+    <div class="title">🎙️ <span>Whisper Recorder</span></div>
+    <div class="row" style="justify-content:center;">
+      <select id="embedCourseSel" aria-label="Class"></select>
+    </div>
+    <button class="primary big" id="openPopup">Open Whisper Recorder ↗</button>
+    <div class="small">Opens a compact recorder window beside Notion so your browser allows mic access.</div>
+    <div class="drop" id="embedDrop" style="width:100%;">
+      <div style="font-weight:800;">Or drop an audio file here</div>
+      <div class="small">.m4a, .mp3, .wav, .webm, .ogg — transcribes right here, no mic needed</div>
+    </div>
+    <input type="file" id="embedFile" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg,.mp4,.aac" class="hidden">
+  </div>
+</div>
+
+<!-- Full recorder (popup window or normal tab) -->
+<div class="wrap hidden" id="fullView">
+  <div class="top">
+    <div class="title">🎙️ <span>Whisper Recorder</span></div>
+    <select id="courseSel" aria-label="Class"></select>
+  </div>
+
+  <div class="card">
+    <div class="row between">
+      <span class="label">Model</span>
+      <select id="modelSel" aria-label="Whisper model">
+        <option value="onnx-community/whisper-tiny.en">Tiny (Fast, ~40MB)</option>
+        <option value="onnx-community/whisper-base.en">Base (More accurate, ~75MB)</option>
+      </select>
+    </div>
+    <div class="small" id="modelHint" style="margin-top:5px;">Runs privately in your browser. The first download is saved, so next time it loads instantly.</div>
+  </div>
+
+  <div class="card">
+    <div class="row between">
+      <div class="row"><span class="recdot" id="recDot"></span><span class="timer fred" id="timer">00:00</span></div>
+      <div class="meter" title="Mic level"><i id="meterBar"></i></div>
+    </div>
+    <div class="row" style="margin-top:9px;">
+      <button class="primary" id="btnRecord">● Start Recording</button>
+      <button id="btnPause" disabled>Pause</button>
+      <button class="danger" id="btnStop" disabled>■ Stop &amp; Transcribe</button>
+    </div>
+    <div class="drop" id="drop">
+      <div style="font-weight:800;">Upload or drop an audio file</div>
+      <div class="small">.m4a, .mp3, .wav, .webm, .ogg — e.g. a lecture recorded on your phone</div>
+    </div>
+    <input type="file" id="fileInput" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg,.mp4,.aac" class="hidden">
+    <div class="filechip hidden" id="fileChip">
+      <span id="fileName"></span>
+      <button class="primary" id="btnTranscribeFile">Transcribe</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="statusCard">
+    <div class="row between"><span class="status" id="statusText">Ready</span><span class="small" id="statusPct"></span></div>
+    <div class="progress hidden" id="progWrap"><i id="progBar"></i></div>
+  </div>
+
+  <div class="card">
+    <div class="row between">
+      <span class="label">Transcript</span>
+      <span class="small" id="wordCount">0 words</span>
+    </div>
+    <textarea id="transcript" placeholder="Your transcript will appear here. You can edit it before sending." style="margin-top:6px;"></textarea>
+    <div class="fields">
+      <input type="text" id="labelInput" maxlength="100" placeholder="Optional topic label (e.g. Derivatives)">
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <button class="primary" id="btnNoting">Send to Noting Page</button>
+      <button id="btnLecture">Save as Lecture Row</button>
+      <button id="btnCopy">Copy</button>
+    </div>
+    <div id="result" style="margin-top:8px;" class="hidden"></div>
+  </div>
+
+  <details class="card" id="connBox">
+    <summary><span class="label">Notion Connection</span><span class="row"><span class="small" id="connState">Not set</span><span class="chev">›</span></span></summary>
+    <div class="fields">
+      <input type="password" id="secretInput" placeholder="IMPORT_SECRET (same password as your Import button)" autocomplete="off">
+      <input type="url" id="apiInput" placeholder="API address, e.g. https://your-project.vercel.app/api/append-transcript">
+      <div class="row between">
+        <span class="small">Saved only in this browser.</span>
+        <span class="row"><button class="link" id="btnForget">Forget</button><button id="btnSaveConn">Save</button></span>
+      </div>
+    </div>
+  </details>
+</div>
+
+<script type="module">
+const COURSES = [
+  { code: 'MAT1250', label: 'MAT 1250' },
+  { code: 'MHR3010', label: 'MHR 3010' },
+  { code: 'IBM3012', label: 'IBM 3012' },
+  { code: 'PLS2010', label: 'PLS 2010' },
+];
+const LS_SECRET = 'whisperRecorder.importSecret';
+const LS_API = 'whisperRecorder.apiUrl';
+const LS_MODEL = 'whisperRecorder.model';
+const LS_COURSE = 'whisperRecorder.course';
+const TRANSFORMERS_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/+esm';
+
+const $ = (id) => document.getElementById(id);
+const normCode = (v) => String(v || '').toUpperCase().replace(/[\s\-_]/g, '');
+const ls = {
+  get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (_) {} },
+};
+
+const params = new URLSearchParams(location.search);
+let course = COURSES.find((c) => c.code === normCode(params.get('course')))
+  || COURSES.find((c) => c.code === ls.get(LS_COURSE))
+  || COURSES[0];
+
+let fullReady = false;
+let inIframe = false;
+try { inIframe = window.self !== window.top; } catch (_) { inIframe = true; }
+const forceFull = params.get('full') === '1';
+
+function fillCourseSelect(sel) {
+  sel.innerHTML = '';
+  for (const c of COURSES) {
+    const o = document.createElement('option');
+    o.value = c.code; o.textContent = c.label;
+    sel.appendChild(o);
+  }
+  sel.value = course.code;
+}
+function setCourse(code) {
+  const c = COURSES.find((x) => x.code === code);
+  if (!c) return;
+  course = c;
+  ls.set(LS_COURSE, c.code);
+  $('courseSel').value = c.code;
+  $('embedCourseSel').value = c.code;
+  document.title = 'Whisper · ' + c.label;
+  const u = new URL(location.href);
+  u.searchParams.set('course', c.code);
+  try { history.replaceState(null, '', u.toString()); } catch (_) {}
+}
+
+fillCourseSelect($('courseSel'));
+fillCourseSelect($('embedCourseSel'));
+setCourse(course.code);
+$('courseSel').onchange = (e) => setCourse(e.target.value);
+$('embedCourseSel').onchange = (e) => setCourse(e.target.value);
+
+// ---------------------------------------------------------------------------
+// Embed card
+// ---------------------------------------------------------------------------
+function popupUrl(extra) {
+  const u = new URL(location.href);
+  u.searchParams.set('course', course.code);
+  u.searchParams.set('popup', '1');
+  if (extra) for (const [k, v] of Object.entries(extra)) u.searchParams.set(k, v);
+  return u.toString();
+}
+
+if (inIframe && !forceFull) {
+  $('embedView').classList.remove('hidden');
+  $('openPopup').onclick = () => {
+    const w = window.open(popupUrl(), 'whisper-recorder-' + course.code, 'width=440,height=680');
+    if (!w) {
+      // Popup blocked: fall back to a normal new tab.
+      window.open(popupUrl(), '_blank');
+    }
+  };
+  const drop = $('embedDrop');
+  drop.onclick = () => $('embedFile').click();
+  $('embedFile').onchange = (e) => { if (e.target.files[0]) handoffFile(e.target.files[0]); };
+  setupDropTarget(drop, handoffFile);
+} else {
+  $('fullView').classList.remove('hidden');
+  initFull();
+}
+
+// A chosen audio file is transcribed right inside the embed: file transcription needs no mic,
+// and browsers keep third-party embedded storage separate, so the file cannot be handed to a popup.
+async function handoffFile(file) {
+  $('embedView').classList.add('hidden');
+  $('fullView').classList.remove('hidden');
+  initFull();
+  setPendingFile(file);
+}
+
+function setupDropTarget(el, onFile) {
+  ['dragenter', 'dragover'].forEach((ev) => el.addEventListener(ev, (e) => { e.preventDefault(); el.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => el.addEventListener(ev, (e) => { e.preventDefault(); el.classList.remove('over'); }));
+  el.addEventListener('drop', (e) => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) onFile(f);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Full recorder
+// ---------------------------------------------------------------------------
+function initFull() {
+  if (fullReady) return;
+  fullReady = true;
+
+  // Model
+  const savedModel = ls.get(LS_MODEL);
+  if (savedModel && [...$('modelSel').options].some((o) => o.value === savedModel)) $('modelSel').value = savedModel;
+  $('modelSel').onchange = () => ls.set(LS_MODEL, $('modelSel').value);
+
+  // Connection
+  const savedSecret = ls.get(LS_SECRET) || '';
+  $('secretInput').value = savedSecret;
+  const defaultApi = defaultApiUrl();
+  $('apiInput').value = ls.get(LS_API) || defaultApi;
+  if (isVercelHost() && !ls.get(LS_API)) $('apiInput').placeholder = '/api/append-transcript (this site)';
+  updateConnState();
+  if (!savedSecret) $('connBox').open = true;
+  $('btnSaveConn').onclick = () => {
+    const s = $('secretInput').value.trim();
+    if (s) ls.set(LS_SECRET, s); else ls.del(LS_SECRET);
+    const a = $('apiInput').value.trim();
+    if (a && a !== defaultApi) ls.set(LS_API, a); else ls.del(LS_API);
+    updateConnState();
+    if (s) $('connBox').open = false;
+  };
+  $('btnForget').onclick = () => {
+    ls.del(LS_SECRET); ls.del(LS_API);
+    $('secretInput').value = '';
+    $('apiInput').value = defaultApi;
+    updateConnState();
+  };
+
+  // Recording
+  $('btnRecord').onclick = startRecording;
+  $('btnPause').onclick = togglePause;
+  $('btnStop').onclick = stopAndTranscribe;
+
+  // Files
+  $('drop').onclick = () => $('fileInput').click();
+  $('fileInput').onchange = (e) => { if (e.target.files[0]) setPendingFile(e.target.files[0]); };
+  setupDropTarget($('drop'), setPendingFile);
+  $('btnTranscribeFile').onclick = () => { if (pendingFile) transcribeBlob(pendingFile, pendingFile.name); };
+
+  // Transcript actions
+  $('transcript').oninput = updateWordCount;
+  $('btnNoting').onclick = () => sendToNotion('noting');
+  $('btnLecture').onclick = () => sendToNotion('lecture');
+  $('btnCopy').onclick = copyTranscript;
+  updateWordCount();
+
+  window.addEventListener('beforeunload', (e) => {
+    if (recording || busy) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+}
+
+function isVercelHost() {
+  return /\.vercel\.app$/i.test(location.hostname) || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+}
+function defaultApiUrl() {
+  return isVercelHost() ? '/api/append-transcript' : '';
+}
+function updateConnState() {
+  const ok = !!ls.get(LS_SECRET);
+  $('connState').textContent = ok ? 'Saved ✓' : 'Not set';
+}
+
+// ----- status -----
+let busy = false;
+function setStatus(text, opts = {}) {
+  $('statusCard').classList.remove('hidden');
+  $('statusText').textContent = text;
+  $('statusText').classList.toggle('err', !!opts.error);
+  const hasPct = typeof opts.pct === 'number';
+  $('progWrap').classList.toggle('hidden', !hasPct && !opts.indeterminate);
+  if (hasPct) {
+    $('progBar').style.width = Math.max(0, Math.min(100, opts.pct)) + '%';
+    $('statusPct').textContent = Math.round(opts.pct) + '%';
+  } else {
+    $('statusPct').textContent = '';
+    if (opts.indeterminate) $('progBar').style.width = '100%';
+  }
+}
+function setBusy(b) {
+  busy = b;
+  $('btnRecord').disabled = b || recording;
+  $('btnTranscribeFile').disabled = b;
+  $('modelSel').disabled = b;
+  $('btnNoting').disabled = b;
+  $('btnLecture').disabled = b;
+}
+
+// ----- recording -----
+let recording = false;
+let paused = false;
+let mediaRecorder = null;
+let mediaStream = null;
+let chunks = [];
+let recSeconds = 0;
+let recTimer = null;
+let audioCtx = null;
+let analyser = null;
+let meterRAF = 0;
+
+function fmtTime(s) {
+  s = Math.floor(s);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  const mm = (m < 10 ? '0' : '') + m, ss = (x < 10 ? '0' : '') + x;
+  return h ? h + ':' + mm + ':' + ss : mm + ':' + ss;
+}
+function drawTimer() { $('timer').textContent = fmtTime(recSeconds); }
+function startTimer() {
+  clearInterval(recTimer);
+  recTimer = setInterval(() => { if (!paused) { recSeconds++; drawTimer(); } }, 1000);
+}
+
+function pickMime() {
+  const opts = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  if (!window.MediaRecorder) return '';
+  for (const m of opts) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (_) {} }
+  return '';
+}
+
+async function startRecording() {
+  if (recording || busy) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+    setStatus('This browser cannot record audio here. Upload an audio file instead.', { error: true });
+    return;
+  }
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
+  } catch (e) {
+    const msg = inIframe
+      ? 'Mic access is blocked inside Notion. Click "Open Whisper Recorder" to record in a small window, or upload an audio file.'
+      : 'Microphone access was denied. Allow the mic for this site in your browser, then try again.';
+    setStatus(msg, { error: true });
+    return;
+  }
+  chunks = [];
+  const mime = pickMime();
+    try {
+      mediaRecorder = mime ? new MediaRecorder(mediaStream, { mimeType: mime, audioBitsPerSecond: 64000 }) : new MediaRecorder(mediaStream);
+    } catch (_) {
+      mediaRecorder = mime ? new MediaRecorder(mediaStream, { mimeType: mime }) : new MediaRecorder(mediaStream);
+    }
+  mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  mediaRecorder.start(5000);
+
+  recording = true; paused = false; recSeconds = 0; drawTimer(); startTimer();
+  $('recDot').className = 'recdot on';
+  $('btnRecord').disabled = true;
+  $('btnPause').disabled = false; $('btnPause').textContent = 'Pause';
+  $('btnStop').disabled = false;
+  setStatus('Recording…');
+  startMeter(mediaStream);
+  loadModel().catch(() => {}); // warm up the model while recording
+}
+
+function togglePause() {
+  if (!recording || !mediaRecorder) return;
+  if (!paused) { mediaRecorder.pause(); paused = true; $('btnPause').textContent = 'Resume'; $('recDot').className = 'recdot paused'; setStatus('Paused'); }
+  else { mediaRecorder.resume(); paused = false; $('btnPause').textContent = 'Pause'; $('recDot').className = 'recdot on'; setStatus('Recording…'); }
+}
+
+function stopAndTranscribe() {
+  if (!recording || !mediaRecorder) return;
+  const mr = mediaRecorder;
+  mr.onstop = () => {
+    const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+    cleanupRecording();
+    if (!blob.size) { setStatus('Nothing was recorded.', { error: true }); return; }
+    transcribeBlob(blob, 'recording');
+  };
+  try { mr.stop(); } catch (_) { cleanupRecording(); }
+}
+
+function cleanupRecording() {
+  recording = false; paused = false;
+  clearInterval(recTimer);
+  stopMeter();
+  if (mediaStream) mediaStream.getTracks().forEach((t) => t.stop());
+  mediaStream = null; mediaRecorder = null;
+  $('recDot').className = 'recdot';
+  $('btnRecord').disabled = busy;
+  $('btnPause').disabled = true; $('btnPause').textContent = 'Pause';
+  $('btnStop').disabled = true;
+}
+
+function startMeter(stream) {
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = audioCtx.createMediaStreamSource(stream);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 1024;
+    src.connect(analyser);
+    const data = new Uint8Array(analyser.fftSize);
+    const loop = () => {
+      if (!analyser) return;
+      analyser.getByteTimeDomainData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sum += v * v; }
+      const rms = Math.sqrt(sum / data.length);
+      const level = paused ? 0 : Math.min(100, Math.round(rms * 320));
+      $('meterBar').style.width = level + '%';
+      meterRAF = requestAnimationFrame(loop);
+    };
+    loop();
+  } catch (_) {}
+}
+function stopMeter() {
+  cancelAnimationFrame(meterRAF);
+  analyser = null;
+  if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; }
+  $('meterBar').style.width = '0%';
+}
+
+// ----- files -----
+let pendingFile = null;
+function setPendingFile(file) {
+  pendingFile = file;
+  $('fileChip').classList.remove('hidden');
+  const mb = file.size ? ' · ' + (file.size / 1048576).toFixed(1) + ' MB' : '';
+  $('fileName').textContent = (file.name || 'Audio file') + mb;
+}
+
+// ----- audio decoding -> 16 kHz mono Float32Array -----
+async function decodeTo16kMono(blob) {
+  const buf = await blob.arrayBuffer();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let decoded = null;
+  // Preferred: decode straight to 16 kHz.
+  let ctx = null;
+  try { ctx = new AC({ sampleRate: 16000 }); } catch (_) { ctx = new AC(); }
+  try {
+    decoded = await ctx.decodeAudioData(buf.slice(0));
+  } finally {
+    try { await ctx.close(); } catch (_) {}
+  }
+  if (!decoded) throw new Error('Could not decode this audio file.');
+
+  // Mix down to mono.
+  let mono;
+  if (decoded.numberOfChannels === 1) {
+    mono = decoded.getChannelData(0);
+  } else {
+    mono = new Float32Array(decoded.length);
+    for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
+      const d = decoded.getChannelData(ch);
+      for (let i = 0; i < d.length; i++) mono[i] += d[i] / decoded.numberOfChannels;
+    }
+  }
+  if (decoded.sampleRate === 16000) return mono;
+
+  // Resample to 16 kHz.
+  const frames = Math.ceil(decoded.duration * 16000);
+  const offline = new OfflineAudioContext(1, frames, 16000);
+  const tmp = offline.createBuffer(1, mono.length, decoded.sampleRate);
+  tmp.copyToChannel(mono, 0);
+  const src = offline.createBufferSource();
+  src.buffer = tmp;
+  src.connect(offline.destination);
+  src.start();
+  const rendered = await offline.startRendering();
+  return rendered.getChannelData(0);
+}
+
+// ----- Whisper -----
+let tfLib = null;
+const modelCache = {};
+async function getLib() {
+  if (!tfLib) {
+    tfLib = await import(/* @vite-ignore */ TRANSFORMERS_URL);
+    try { tfLib.env.allowLocalModels = false; } catch (_) {}
+  }
+  return tfLib;
+}
+async function hasWebGPU() {
+  try {
+    if (!navigator.gpu) return false;
+    const adapter = await navigator.gpu.requestAdapter();
+    return !!adapter;
+  } catch (_) { return false; }
+}
+
+let loadingPromise = null;
+async function loadModel() {
+  const id = $('modelSel').value;
+  if (modelCache[id]) return modelCache[id];
+  if (loadingPromise && loadingPromise.id === id) return loadingPromise.p;
+  const p = (async () => {
+    const lib = await getLib();
+    const files = {};
+    const progress_callback = (info) => {
+      if (!info) return;
+      if (info.status === 'progress' && info.file) {
+        files[info.file] = { loaded: info.loaded || 0, total: info.total || 0 };
+        let loaded = 0, total = 0;
+        for (const f of Object.values(files)) { loaded += f.loaded; total += f.total; }
+        const pct = total ? (loaded / total) * 100 : 0;
+        setStatus('Loading Whisper model… ' + (loaded / 1048576).toFixed(0) + ' MB', { pct });
+      } else if (info.status === 'initiate' || info.status === 'download') {
+        setStatus('Loading Whisper model…', { pct: 0 });
+      }
+    };
+    setStatus('Loading Whisper model…', { pct: 0 });
+    let pipe = null;
+    if (await hasWebGPU()) {
+      try {
+        pipe = await lib.pipeline('automatic-speech-recognition', id, {
+          device: 'webgpu',
+          dtype: { encoder_model: 'fp32', decoder_model_merged: 'q4' },
+          progress_callback,
+        });
+      } catch (e) {
+        console.warn('WebGPU failed, falling back to WASM', e);
+        pipe = null;
+      }
+    }
+    if (!pipe) {
+      pipe = await lib.pipeline('automatic-speech-recognition', id, { device: 'wasm', dtype: 'q8', progress_callback });
+    }
+    modelCache[id] = pipe;
+    return pipe;
+  })();
+  loadingPromise = { id, p };
+  try { return await p; } finally { if (loadingPromise && loadingPromise.p === p) loadingPromise = null; }
+}
+
+async function transcribeBlob(blob, name) {
+  if (busy) return;
+  if (recording) { setStatus('Stop the recording first.', { error: true }); return; }
+  setBusy(true);
+  const started = Date.now();
+  try {
+    const pipePromise = loadModel();
+    setStatus('Decoding audio…');
+    let audio;
+    try {
+      audio = await decodeTo16kMono(blob);
+    } catch (e) {
+      throw new Error('Could not read "' + (name || 'this audio') + '". Try .m4a, .mp3, .wav, .webm, or .ogg.');
+    }
+    const minutes = audio.length / 16000 / 60;
+    const pipe = await pipePromise;
+    setStatus('Transcribing ' + minutes.toFixed(minutes < 10 ? 1 : 0) + ' min of audio… This can take a while for long lectures.', { indeterminate: true });
+    // Keep the status lively while Whisper works.
+    const tick = setInterval(() => {
+      const s = Math.round((Date.now() - started) / 1000);
+      $('statusPct').textContent = fmtTime(s);
+    }, 1000);
+    let out;
+    try {
+      out = await pipe(audio, { chunk_length_s: 30, stride_length_s: 5, return_timestamps: false });
+    } finally {
+      clearInterval(tick);
+    }
+    const text = formatTranscript((out && out.text) || '');
+    if (!text) { setStatus('Whisper did not hear any speech in this audio.', { error: true }); return; }
+    const ta = $('transcript');
+    ta.value = ta.value.trim() ? ta.value.trim() + '\n\n' + text : text;
+    updateWordCount();
+    setStatus('Done! Review the transcript, then send it to Notion.');
+  } catch (e) {
+    console.error(e);
+    setStatus(e && e.message ? e.message : 'Transcription failed.', { error: true });
+  } finally {
+    setBusy(false);
+  }
+}
+
+// Whisper returns one long run of sentences; break it into readable paragraphs.
+function formatTranscript(text) {
+  const clean = String(text).replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
+  const sentences = clean.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [clean];
+  const paras = [];
+  let buf = '';
+  for (const s of sentences) {
+    buf += s.trim() + ' ';
+    if (buf.length >= 600) { paras.push(buf.trim()); buf = ''; }
+  }
+  if (buf.trim()) paras.push(buf.trim());
+  return paras.join('\n\n');
+}
+
+function updateWordCount() {
+  const t = $('transcript').value.trim();
+  const n = t ? t.split(/\s+/).length : 0;
+  $('wordCount').textContent = n.toLocaleString() + (n === 1 ? ' word' : ' words');
+}
+
+// ----- Notion -----
+function showResult(kind, html) {
+  const r = $('result');
+  r.classList.remove('hidden');
+  r.innerHTML = '';
+  const pill = document.createElement('div');
+  pill.className = 'pill ' + kind;
+  pill.innerHTML = html;
+  r.appendChild(pill);
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+async function sendToNotion(mode) {
+  const transcript = $('transcript').value.trim();
+  if (!transcript) { showResult('bad', 'The transcript is empty.'); return; }
+  const secret = (ls.get(LS_SECRET) || $('secretInput').value || '').trim();
+  const api = ($('apiInput').value || defaultApiUrl()).trim();
+  if (!secret || !api) {
+    $('connBox').open = true;
+    showResult('bad', !api ? 'Add your Vercel API address under Notion Connection.' : 'Add your IMPORT_SECRET under Notion Connection.');
+    return;
+  }
+  setBusy(true);
+  showResult('ok', 'Sending to Notion…');
+  try {
+    const res = await fetch(api, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + secret },
+      body: JSON.stringify({ course: course.code, transcript, mode, label: $('labelInput').value.trim() }),
+    });
+    let data = {};
+    try { data = await res.json(); } catch (_) {}
+    if (!res.ok || !data.ok) {
+      const msg = data.error || ('Request failed (' + res.status + ').');
+      showResult('bad', esc(msg) + (data.hint ? '<br>' + esc(data.hint) : '') + (data.targetUrl ? '<br><a href="' + esc(data.targetUrl) + '" target="_blank" rel="noopener">Open in Notion ↗</a>' : ''));
+      return;
+    }
+    const where = mode === 'lecture' ? 'Saved as a new lecture row' : 'Added to ' + course.label + ' — Noting (Scratchpad)';
+    showResult('ok', '✓ ' + esc(where) + (data.title ? ': ' + esc(data.title) : '') + ' · <a href="' + esc(data.targetUrl) + '" target="_blank" rel="noopener">Open in Notion ↗</a>');
+  } catch (e) {
+    showResult('bad', 'Could not reach the API. Check the API address under Notion Connection and your internet.');
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function copyTranscript() {
+  const t = $('transcript').value;
+  if (!t.trim()) { showResult('bad', 'The transcript is empty.'); return; }
+  try {
+    await navigator.clipboard.writeText(t);
+  } catch (_) {
+    const ta = $('transcript');
+    ta.select();
+    try { document.execCommand('copy'); } catch (__) {}
+  }
+  showResult('ok', '✓ Copied to clipboard');
+}
+</script>
+</body>
+</html>
